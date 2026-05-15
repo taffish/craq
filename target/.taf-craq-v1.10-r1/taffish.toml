@@ -1,0 +1,47 @@
+[package]
+name = "craq"
+kind = "tool"
+version = "1.10"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/craq"
+
+[command]
+name = "taf-craq"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[meta]
+domain = "bio"
+categories = ["genome-assembly", "quality-assessment", "read-mapping"]
+keywords = ["craq", "assembly-quality", "genome-assembly", "aqi", "misassembly", "clipping", "cre", "cse", "ngs", "long-reads"]
+description = "Reference-free genome assembly assessment and correction using clipped read alignment signals."
+
+[container]
+image = "ghcr.io/taffish/craq:1.10-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[upstream]
+type = "github"
+repo = "JiaoLaboratory/CRAQ"
+homepage = "https://github.com/JiaoLaboratory/CRAQ"
+release_url = "https://github.com/JiaoLaboratory/CRAQ/releases/tag/v1.10"
+downloads = "https://github.com/JiaoLaboratory/CRAQ/archive/refs/tags/v1.10.tar.gz"
+version = "1.10"
+license = "MIT"
+citation = "Li et al. 2023"
+doi = "10.1038/s41467-023-42336-w"
+watch = "tags"
+strip_prefix = "v"
+
+[smoke]
+backend = "docker"
+timeout = 300
+exist = ["craq", "perl", "bash", "samtools", "minimap2", "bc", "python"]
+test = ["test \"$(cat /opt/craq/VERSION)\" = '1.10'", "craq -h 2>&1 | grep -F 'CRAQ Version' >/dev/null", "samtools --version | grep -F 'samtools' >/dev/null", "minimap2 --version >/dev/null", "python -c 'import matplotlib, pycircos, Bio, requests'", "test -s /opt/craq/Example/Genome.fa && test -s /opt/craq/Example/SMS_sort.bam && test -s /opt/craq/Example/NGS_sort.bam", "mkdir -p /tmp/taf-craq-smoke && cd /tmp/taf-craq-smoke && cp /opt/craq/Example/Genome.fa . && cp /opt/craq/Example/SMS_sort.bam* . && cp /opt/craq/Example/NGS_sort.bam* . && craq -g Genome.fa -sms SMS_sort.bam -ngs NGS_sort.bam -rw 1500 -pl T -D Output >/tmp/taf-craq-smoke.log 2>&1 && test -s Output/runAQI_out/out_final.Report && test -s Output/runAQI_out/out_regional.Report && test -s Output/runAQI_out/out_circos.pdf"]

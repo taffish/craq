@@ -1,0 +1,2 @@
+<taf-app:container:ghcr.io/taffish/craq:1.10-r1>
+craq ::*ARGV*::
